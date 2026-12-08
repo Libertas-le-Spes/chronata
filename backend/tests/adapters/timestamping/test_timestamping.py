@@ -14,6 +14,8 @@ from chronata.use_cases.log.ports import CannotCheck
 FIXTURES = Path(__file__).parent / "fixtures"
 RECEIPT_HASH = (FIXTURES / "digicert.hash").read_text().strip()
 RECEIPT = (FIXTURES / "digicert.tsr").read_bytes()
+GLOBALSIGN_HASH = (FIXTURES / "globalsign.hash").read_text().strip()
+GLOBALSIGN_RECEIPT = (FIXTURES / "globalsign.tsr").read_bytes()
 OTHER_HASH = "ab" * 32
 
 
@@ -40,6 +42,25 @@ class AGenuineReceipt(unittest.TestCase):
             self.assertEqual(timestamper.stamps(), first)
             (timestamper.folder / GENUINE).write_bytes(RECEIPT[:-1] + bytes([RECEIPT[-1] ^ 1]))
             self.assertEqual(timestamper.stamps(), [])
+
+
+def holding_globalsign(name: str) -> Rfc3161Timestamper:
+    folder = Path(tempfile.mkdtemp())
+    (folder / name).write_bytes(GLOBALSIGN_RECEIPT)
+    return Rfc3161Timestamper(folder, lambda seq: GLOBALSIGN_HASH if seq == 1 else None)
+
+
+class AGenuineGlobalSignReceipt(unittest.TestCase):
+    def test_is_shown_with_its_signed_time(self):
+        timestamper = holding_globalsign(f"000001-{GLOBALSIGN_HASH[:12]}-globalsign.tsr")
+        stamp = timestamper.stamps()[0]
+        self.assertEqual((stamp.authority_name, stamp.time.tzinfo), ("GlobalSign", timezone.utc))
+        self.assertEqual(timestamper.problems(), [])
+
+    def test_claiming_another_authority_is_refused_by_that_authoritys_own_root(self):
+        timestamper = holding_globalsign(f"000001-{GLOBALSIGN_HASH[:12]}-digicert.tsr")
+        self.assertEqual(timestamper.stamps(), [])
+        self.assertIn("not a genuine DigiCert receipt", timestamper.problems()[0])
 
 
 class AReceiptThatDoesNotVouch(unittest.TestCase):
@@ -80,7 +101,7 @@ class AReplyFromTheNetwork(unittest.TestCase):
         timestamper = Rfc3161Timestamper(Path(tempfile.mkdtemp()), lambda seq: RECEIPT_HASH, ask=lambda url, query: RECEIPT)
         made, failures = timestamper.stamp(1, RECEIPT_HASH)
         self.assertEqual((made, list(timestamper.folder.iterdir())), ([], []))
-        self.assertEqual(len(failures), 2)
+        self.assertEqual(len(failures), len(timestamper.by_id))
 
     def test_far_larger_than_a_receipt_is_refused(self):
         class Huge(BaseHTTPRequestHandler):

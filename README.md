@@ -2,7 +2,7 @@
 
 A record of the time you work that anyone can check, kept wherever you choose.
 
-A timesheet is only worth something if the person reading it can trust it was written when it says. So every entry is sealed to the one before it, and an edit, deletion or backdated entry shows up. After each save, outside timestamp authorities (DigiCert and FreeTSA) sign a receipt for the latest entry, so the times don't rest on your own computer's clock.
+A timesheet is only worth something if the person reading it can trust it was written when it says. So every entry is sealed to the one before it, and an edit, deletion or backdated entry shows up. After each save, outside timestamp authorities (DigiCert, FreeTSA and GlobalSign) sign a receipt for the latest entry, so the times don't rest on your own computer's clock.
 
 Because the proof travels with the log, it can be saved anywhere: an Obsidian vault, a plain folder, a git host or a WebDAV server. Each copy checks out on its own with `chronata verify --folder <copy>`.
 
@@ -86,4 +86,4 @@ Python 3.10 or newer. Chronata also uses these programs where they exist. Omarch
 | `secret-tool`, with a desktop keyring such as GNOME Keyring or KWallet | keeping a web server's password | web server places can't be added; the password is never kept in a plain file |
 | `openssl` | checking every timestamp receipt's signature, against that service's own root certificate, before it is kept or shown | new receipts are not kept, and `chronata verify` says it cannot check; receipts this computer already checked stay listed on the page |
 
-It also needs a web browser for its page, and internet access to reach the DigiCert and FreeTSA timestamp services.
+It also needs a web browser for its page, and internet access to reach the DigiCert, FreeTSA and GlobalSign timestamp services.

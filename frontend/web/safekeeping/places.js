@@ -66,7 +66,7 @@ export function render(state) {
   }
   $("#stamp-text").textContent = stamped.upTo
     ? `Everything up to entry ${stamped.upTo} was timestamped by ${stamped.by.map((s) => `${s.authority} at ${s.time.slice(11, 19)} UTC on ${longDate(s.time)}`).join(" and ")}. These are signed receipts from outside organisations, so the times don't depend on this computer's clock.`
-    : "Nothing timestamped yet. The next save asks DigiCert and FreeTSA for signed receipts of the log.";
+    : "Nothing timestamped yet. The next save asks DigiCert, FreeTSA and GlobalSign for signed receipts of the log.";
   $("#places").replaceChildren(...places.map(placeCard));
 }
 
